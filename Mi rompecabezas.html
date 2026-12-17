@@ -1,0 +1,175 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mi rompecabezas</title>
+<meta name="claude:search" content="Rompecabezas de cuatro piezas para niños pequeños hecho con una foto propia. Se sube una foto, se corta en cuatro partes y el niño arrastra cada pieza con el dedo hasta su lugar, donde encaja sola con un sonido. Colores alegres, botones grandes y celebración al terminar. Puzzle infantil, juego de armar, jigsaw para toddlers.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd23f,#1b2a4a);--ink:light-dark(#2b1d0e,#fff4d6);
+--card:light-dark(#fff7dc,#25385f);--line:light-dark(#e0a800,#4d6aa3);
+--coral:#ff5d5d;--teal:#13b5a6;--shadow:light-dark(rgba(120,70,0,.28),rgba(0,0,0,.45))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;
+padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));
+padding-block:14px 24px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:0;font-weight:800}
+.btns{display:flex;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:76px;padding:0 24px 0 18px;border-radius:40px;border:0;
+font:800 22px "Baloo 2",system-ui,sans-serif;color:#fff;cursor:pointer;box-shadow:0 6px 0 var(--shadow);transition:transform .12s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
+.btn:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.btn svg{width:42px;height:42px;flex:none}
+.foto{background:var(--coral)}.otra{background:var(--teal)}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+#stage{position:relative;width:100%;touch-action:none}
+#board{position:absolute;top:0;border-radius:22px;background:var(--card);box-shadow:0 0 0 8px var(--card),0 14px 0 6px var(--shadow);overflow:hidden}
+#board canvas{width:100%;height:100%;display:block;opacity:.2}
+#board i{position:absolute;border:3px dashed var(--line);border-radius:12px;margin:5px}
+.pz{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:16px;overflow:hidden;cursor:grab;touch-action:none;
+box-shadow:0 8px 0 var(--shadow);will-change:transform}
+.pz canvas{width:100%;height:100%;display:block;pointer-events:none}
+.pz.anim{transition:transform .28s cubic-bezier(.3,1.4,.5,1),border-radius .2s}
+.pz.drag{cursor:grabbing;box-shadow:0 18px 22px var(--shadow);z-index:50}
+.pz.ok{border-radius:0;box-shadow:none;cursor:default}
+.pz.no{animation:no .4s}
+@keyframes no{25%{translate:-10px 0}50%{translate:10px 0}75%{translate:-6px 0}}
+#win{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none}
+#win b{font-size:clamp(40px,11vw,72px);font-weight:800;color:#fff;-webkit-text-stroke:3px var(--coral);paint-order:stroke;
+text-shadow:0 6px 0 var(--coral);animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+#win .btn{pointer-events:auto;min-height:90px;font-size:28px}
+.star{position:absolute;width:34px;height:34px;pointer-events:none;animation:fly 1.4s ease-out forwards}
+@keyframes pop{from{transform:scale(.2)}}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(400deg) scale(.4);opacity:0}}
+.nota{font-size:14px;opacity:.75;text-align:center;margin:0}
+@media(prefers-reduced-motion:reduce){.pz.anim{transition:none}.star,#win b,.pz.no{animation:none}}
+</style>
+
+<main>
+<header>
+<h1>Mi rompecabezas</h1>
+<div class="btns">
+<label class="btn foto" for="file" tabindex="0" id="fotoBtn">
+<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M6 15h9l4-6h10l4 6h9v24H6z"/><circle cx="24" cy="26" r="8"/></svg>Foto</label>
+<button class="btn otra" id="again" type="button">
+<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M38 20A15 15 0 1 0 39 28"/><path d="M39 8v12H27"/></svg>Otra vez</button>
+</div>
+</header>
+<input type="file" id="file" accept="image/*">
+<div id="stage"><div id="board"><canvas id="hint" width="400" height="400"></canvas><i></i><i></i><i></i><i></i></div><div id="win" hidden></div></div>
+<p class="nota" id="nota">Dibujo de ejemplo. Toca Foto para usar la tuya.</p>
+</main>
+
+<script>
+{
+const KEY='rompe-foto',stage=document.getElementById('stage'),board=document.getElementById('board'),
+hint=document.getElementById('hint'),win=document.getElementById('win'),nota=document.getElementById('nota');
+let src=document.createElement('canvas'),pieces=[],L={},ac;
+src.width=src.height=800;
+
+const tone=(f,d=.15,t=0,type='sine')=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);
+g.gain.setValueAtTime(.25,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}};
+const sPick=()=>tone(520,.08,0,'triangle'),sOk=()=>{tone(660,.15);tone(990,.25,.1)},sNo=()=>tone(200,.18,0,'square'),
+sWin=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,i*.14,'triangle'));
+
+function drawSample(){
+const c=src.getContext('2d'),s=800;
+let g=c.createLinearGradient(0,0,0,s);g.addColorStop(0,'#5ec8ff');g.addColorStop(1,'#bdf0ff');c.fillStyle=g;c.fillRect(0,0,s,s);
+c.fillStyle='#ffd23f';c.beginPath();c.arc(600,190,105,0,7);c.fill();
+c.strokeStyle='#ffb800';c.lineWidth=14;c.lineCap='round';
+for(let a=0;a<12;a++){const r=a*Math.PI/6;c.beginPath();c.moveTo(600+Math.cos(r)*130,190+Math.sin(r)*130);c.lineTo(600+Math.cos(r)*170,190+Math.sin(r)*170);c.stroke()}
+c.fillStyle='#2b1d0e';c.beginPath();c.arc(565,170,11,0,7);c.arc(635,170,11,0,7);c.fill();
+c.strokeStyle='#2b1d0e';c.lineWidth=9;c.beginPath();c.arc(600,200,40,.2*Math.PI,.8*Math.PI);c.stroke();
+c.fillStyle='#fff';[[150,140],[300,110]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,45,0,7);c.arc(x+50,y-15,55,0,7);c.arc(x+105,y,45,0,7);c.fill()});
+c.fillStyle='#7fd34e';c.beginPath();c.ellipse(180,800,520,330,0,0,7);c.fill();
+c.fillStyle='#4fb52f';c.beginPath();c.ellipse(720,820,480,300,0,0,7);c.fill();
+c.fillStyle='#ff5d5d';c.fillRect(190,440,260,210);
+c.fillStyle='#c73a3a';c.beginPath();c.moveTo(160,450);c.lineTo(320,310);c.lineTo(480,450);c.fill();
+c.fillStyle='#8b4a1f';c.fillRect(280,540,80,110);
+c.fillStyle='#fff7dc';c.fillRect(215,480,55,55);c.fillRect(372,480,55,55);
+c.fillStyle='#ff5d5d';[[560,600],[640,640],[720,590]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,22,0,7);c.fill();c.fillStyle='#ffd23f';c.beginPath();c.arc(x,y,9,0,7);c.fill();c.fillStyle='#ff5d5d'});
+}
+
+function fromImage(img){
+const c=src.getContext('2d'),w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,m=Math.min(w,h);
+c.drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,800,800);
+}
+
+function build(){
+hint.getContext('2d').drawImage(src,0,0,400,400);
+pieces.forEach(p=>p.el.remove());
+const order=[0,1,2,3];do order.sort(()=>Math.random()-.5);while(order.every((v,i)=>v===i));
+pieces=[0,1,2,3].map(i=>{
+const el=document.createElement('div'),cv=document.createElement('canvas');el.className='pz anim';
+cv.width=cv.height=400;cv.getContext('2d').drawImage(src,(i%2)*400,(i>>1)*400,400,400,0,0,400,400);
+el.appendChild(cv);stage.appendChild(el);
+const p={i,el,ok:false,tray:order.indexOf(i)};drag(p);return p});
+win.hidden=true;win.innerHTML='';layout();
+}
+
+function layout(){
+const W=stage.clientWidth,S=Math.round(Math.min(W-16,500,innerHeight*.5)),P=S/2,gap=12,
+t=Math.min(.85,(W-3*gap)/(4*P)),row=4*P*t+3*gap;
+L={W,S,P,t,bx:(W-S)/2,tx:(W-row)/2,ty:S+34,gap};
+stage.style.height=(S+34+P*t+14)+'px';
+Object.assign(board.style,{left:L.bx+'px',width:S+'px',height:S+'px'});
+board.querySelectorAll('i').forEach((e,i)=>Object.assign(e.style,{left:(i%2)*P+'px',top:(i>>1)*P+'px',width:P-10+'px',height:P-10+'px'}));
+pieces.forEach(p=>{p.el.style.width=p.el.style.height=P+'px';place(p)});
+}
+
+function home(p){return p.ok?[L.bx+(p.i%2)*L.P,(p.i>>1)*L.P,1]:[L.tx+p.tray*(L.P*L.t+L.gap),L.ty,L.t]}
+function place(p){const [x,y,s]=home(p);p.el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+
+function drag(p){
+const el=p.el;let ox,oy,id=null,x,y;
+el.addEventListener('pointerdown',e=>{
+if(p.ok||id!==null)return;id=e.pointerId;el.setPointerCapture(id);
+const r=stage.getBoundingClientRect(),[hx,hy,s]=home(p),px=e.clientX-r.left,py=e.clientY-r.top;
+ox=(px-hx)/s;oy=(py-hy)/s;x=px-ox;y=py-oy;
+el.classList.add('drag');el.classList.remove('no');el.style.zIndex=++z;
+el.style.transform=`translate(${x}px,${y}px) scale(1)`;sPick();e.preventDefault()});
+el.addEventListener('pointermove',e=>{
+if(e.pointerId!==id)return;el.classList.remove('anim');const r=stage.getBoundingClientRect();
+x=e.clientX-r.left-ox;y=e.clientY-r.top-oy;el.style.transform=`translate(${x}px,${y}px) scale(1)`});
+const up=e=>{
+if(e.pointerId!==id)return;id=null;el.classList.remove('drag');el.classList.add('anim');
+const cx=x+L.P/2,cy=y+L.P/2,tx=L.bx+(p.i%2)*L.P+L.P/2,ty=(p.i>>1)*L.P+L.P/2;
+if(Math.hypot(cx-tx,cy-ty)<L.P*.5){p.ok=true;el.classList.add('ok');el.style.zIndex=1;sOk();place(p);
+if(pieces.every(q=>q.ok))setTimeout(done,350)}
+else{const onBoard=cx>L.bx&&cx<L.bx+L.S&&cy<L.S;place(p);if(onBoard){sNo();setTimeout(()=>el.classList.add('no'),280)}}};
+el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+}
+let z=10;
+
+function done(){
+sWin();win.hidden=false;
+win.innerHTML='<b>¡Muy bien!</b><button class="btn otra" type="button" id="again2"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M38 20A15 15 0 1 0 39 28"/><path d="M39 8v12H27"/></svg>Otra vez</button>';
+win.querySelector('#again2').onclick=build;
+const cols=['#ff5d5d','#13b5a6','#fff','#ff9f1c','#9b5de5'];
+for(let k=0;k<26;k++){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','star');
+s.innerHTML=`<path d="M12 1l3.2 7 7.6.8-5.7 5.1 1.6 7.5L12 17.6 5.3 21.4l1.6-7.5L1.2 8.8 8.8 8z" fill="${cols[k%5]}"/>`;
+s.style.left=L.W/2-17+'px';s.style.top=L.S/2-17+'px';const a=Math.random()*7,d=120+Math.random()*200;
+s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d+'px');win.appendChild(s)}
+}
+
+document.getElementById('file').addEventListener('change',e=>{
+const f=e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
+img.onload=()=>{fromImage(img);URL.revokeObjectURL(u);
+try{const sm=document.createElement('canvas');sm.width=sm.height=800;sm.getContext('2d').drawImage(src,0,0);localStorage.setItem(KEY,sm.toDataURL('image/jpeg',.82))}catch(err){}
+nota.hidden=true;build()};img.src=u;e.target.value=''});
+document.getElementById('fotoBtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('file').click()}});
+document.getElementById('again').onclick=build;
+const ro=new ResizeObserver(()=>layout());ro.observe(stage);
+
+let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+if(saved){const img=new Image();img.onload=()=>{fromImage(img);nota.hidden=true;build()};img.onerror=()=>{drawSample();build()};img.src=saved}
+else{drawSample();build()}
+}
+</script>
+
+</body></html>
