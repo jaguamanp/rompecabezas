@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Mi rompecabezas</title>
-<meta name="claude:search" content="Rompecabezas de cuatro piezas para niños pequeños hecho con una foto propia. Se sube una foto, se corta en cuatro partes y el niño arrastra cada pieza con el dedo hasta su lugar, donde encaja sola con un sonido. Colores alegres, botones grandes y celebración al terminar. Puzzle infantil, juego de armar, jigsaw para toddlers.">
+<meta name="claude:search" content="Rompecabezas de cuatro o seis piezas para niños pequeños hecho con una foto propia. Se sube una foto, se corta en cuatro o seis partes y el niño arrastra cada pieza con el dedo hasta su lugar, donde encaja sola con un sonido. Colores alegres, botones grandes y celebración al terminar. Puzzle infantil, juego de armar, jigsaw para toddlers.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
@@ -45,6 +45,12 @@ text-shadow:0 6px 0 var(--coral);animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
 .star{position:absolute;width:34px;height:34px;pointer-events:none;animation:fly 1.4s ease-out forwards}
 @keyframes pop{from{transform:scale(.2)}}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(400deg) scale(.4);opacity:0}}
+.modo{display:flex;justify-content:center;gap:14px}
+.m{display:inline-flex;align-items:center;gap:10px;min-height:70px;padding:0 22px 0 14px;border-radius:22px;border:4px solid transparent;
+background:var(--card);color:var(--ink);font:800 32px "Baloo 2",system-ui,sans-serif;cursor:pointer;box-shadow:0 5px 0 var(--shadow)}
+.m svg{width:44px;height:44px;fill:var(--line)}
+.m[aria-pressed=true]{border-color:var(--coral)}.m[aria-pressed=true] svg{fill:var(--coral)}
+.m:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .nota{font-size:14px;opacity:.75;text-align:center;margin:0}
 @media(prefers-reduced-motion:reduce){.pz.anim{transition:none}.star,#win b,.pz.no{animation:none}}
 </style>
@@ -60,7 +66,11 @@ text-shadow:0 6px 0 var(--coral);animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
 </div>
 </header>
 <input type="file" id="file" accept="image/*">
-<div id="stage"><div id="board"><canvas id="hint" width="400" height="400"></canvas><i></i><i></i><i></i><i></i></div><div id="win" hidden></div></div>
+<div class="modo" role="group" aria-label="Número de piezas">
+<button type="button" class="m" data-n="4" aria-pressed="true"><svg viewBox="0 0 40 40"><rect x="3" y="3" width="16" height="16" rx="3"/><rect x="21" y="3" width="16" height="16" rx="3"/><rect x="3" y="21" width="16" height="16" rx="3"/><rect x="21" y="21" width="16" height="16" rx="3"/></svg>4</button>
+<button type="button" class="m" data-n="6" aria-pressed="false"><svg viewBox="0 0 40 40"><rect x="2" y="3" width="11" height="16" rx="3"/><rect x="14.5" y="3" width="11" height="16" rx="3"/><rect x="27" y="3" width="11" height="16" rx="3"/><rect x="2" y="21" width="11" height="16" rx="3"/><rect x="14.5" y="21" width="11" height="16" rx="3"/><rect x="27" y="21" width="11" height="16" rx="3"/></svg>6</button>
+</div>
+<div id="stage"><div id="board"><canvas id="hint" width="400" height="400"></canvas></div><div id="win" hidden></div></div>
 <p class="nota" id="nota">Dibujo de ejemplo. Toca Foto para usar la tuya.</p>
 </main>
 
@@ -100,29 +110,44 @@ const c=src.getContext('2d'),w=img.naturalWidth||img.width,h=img.naturalHeight||
 c.drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,800,800);
 }
 
+let N=4;try{if(localStorage.getItem('rompe-n')==='6')N=6}catch(e){}
+const grid=()=>N===6?[3,2]:[2,2];
+const modos=[...document.querySelectorAll('.m')];
+const marcar=()=>modos.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===N)));
+modos.forEach(b=>b.onclick=()=>{N=+b.dataset.n;marcar();try{localStorage.setItem('rompe-n',N)}catch(e){}tone(N===6?700:520,.12,0,'triangle');build()});
+marcar();
+
 function build(){
+const [C,R]=grid();
 hint.getContext('2d').drawImage(src,0,0,400,400);
+board.querySelectorAll('i').forEach(e=>e.remove());
+for(let k=0;k<N;k++)board.appendChild(document.createElement('i'));
 pieces.forEach(p=>p.el.remove());
-const order=[0,1,2,3];do order.sort(()=>Math.random()-.5);while(order.every((v,i)=>v===i));
-pieces=[0,1,2,3].map(i=>{
+const ids=[...Array(N).keys()],order=ids.slice();do order.sort(()=>Math.random()-.5);while(order.every((v,i)=>v===i));
+const sw=800/C,sh=800/R;
+pieces=ids.map(i=>{
 const el=document.createElement('div'),cv=document.createElement('canvas');el.className='pz anim';
-cv.width=cv.height=400;cv.getContext('2d').drawImage(src,(i%2)*400,(i>>1)*400,400,400,0,0,400,400);
+cv.width=sw;cv.height=sh;cv.getContext('2d').drawImage(src,(i%C)*sw,Math.floor(i/C)*sh,sw,sh,0,0,sw,sh);
 el.appendChild(cv);stage.appendChild(el);
 const p={i,el,ok:false,tray:order.indexOf(i)};drag(p);return p});
 win.hidden=true;win.innerHTML='';layout();
 }
 
 function layout(){
-const W=stage.clientWidth,S=Math.round(Math.min(W-16,500,innerHeight*.5)),P=S/2,gap=12,
-t=Math.min(.85,(W-3*gap)/(4*P)),row=4*P*t+3*gap;
-L={W,S,P,t,bx:(W-S)/2,tx:(W-row)/2,ty:S+34,gap};
-stage.style.height=(S+34+P*t+14)+'px';
+const [C,R]=grid(),W=stage.clientWidth,gap=12,per=N===6?3:4,rows=N/per,
+S=Math.round(Math.min(W-16,500,innerHeight*(N===6?.44:.5))),PW=S/C,PH=S/R,
+t=Math.min(.85,(W-(per-1)*gap)/(per*PW)),row=per*PW*t+(per-1)*gap;
+L={W,S,PW,PH,C,per,t,bx:(W-S)/2,tx:(W-row)/2,ty:S+34,gap};
+stage.style.height=(S+34+rows*PH*t+(rows-1)*gap+14)+'px';
 Object.assign(board.style,{left:L.bx+'px',width:S+'px',height:S+'px'});
-board.querySelectorAll('i').forEach((e,i)=>Object.assign(e.style,{left:(i%2)*P+'px',top:(i>>1)*P+'px',width:P-10+'px',height:P-10+'px'}));
-pieces.forEach(p=>{p.el.style.width=p.el.style.height=P+'px';place(p)});
+board.querySelectorAll('i').forEach((e,i)=>Object.assign(e.style,{left:(i%C)*PW+'px',top:Math.floor(i/C)*PH+'px',width:PW-10+'px',height:PH-10+'px'}));
+pieces.forEach(p=>{p.el.style.width=PW+'px';p.el.style.height=PH+'px';place(p)});
 }
 
-function home(p){return p.ok?[L.bx+(p.i%2)*L.P,(p.i>>1)*L.P,1]:[L.tx+p.tray*(L.P*L.t+L.gap),L.ty,L.t]}
+const slot=p=>[L.bx+(p.i%L.C)*L.PW,Math.floor(p.i/L.C)*L.PH];
+function home(p){if(p.ok)return [...slot(p),1];
+const c=p.tray%L.per,r=Math.floor(p.tray/L.per);
+return [L.tx+c*(L.PW*L.t+L.gap),L.ty+r*(L.PH*L.t+L.gap),L.t]}
 function place(p){const [x,y,s]=home(p);p.el.style.transform=`translate(${x}px,${y}px) scale(${s})`}
 
 function drag(p){
@@ -138,8 +163,8 @@ if(e.pointerId!==id)return;el.classList.remove('anim');const r=stage.getBounding
 x=e.clientX-r.left-ox;y=e.clientY-r.top-oy;el.style.transform=`translate(${x}px,${y}px) scale(1)`});
 const up=e=>{
 if(e.pointerId!==id)return;id=null;el.classList.remove('drag');el.classList.add('anim');
-const cx=x+L.P/2,cy=y+L.P/2,tx=L.bx+(p.i%2)*L.P+L.P/2,ty=(p.i>>1)*L.P+L.P/2;
-if(Math.hypot(cx-tx,cy-ty)<L.P*.5){p.ok=true;el.classList.add('ok');el.style.zIndex=1;sOk();place(p);
+const [sx,sy]=slot(p),cx=x+L.PW/2,cy=y+L.PH/2,tx=sx+L.PW/2,ty=sy+L.PH/2;
+if(Math.hypot(cx-tx,cy-ty)<Math.min(L.PW,L.PH)*.5){p.ok=true;el.classList.add('ok');el.style.zIndex=1;sOk();place(p);
 if(pieces.every(q=>q.ok))setTimeout(done,350)}
 else{const onBoard=cx>L.bx&&cx<L.bx+L.S&&cy<L.S;place(p);if(onBoard){sNo();setTimeout(()=>el.classList.add('no'),280)}}};
 el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
