@@ -12,11 +12,9 @@ services:
       - traefik-public
     labels:
       - traefik.enable=true
-      - traefik.http.routers.rompecabezas.rule=Host(`kodexaone.com`) && PathPrefix(`/rompecabezas`)
+      - traefik.http.routers.rompecabezas.rule=Host(`games.kodexaone.com`)
       - traefik.http.routers.rompecabezas.entrypoints=websecure
       - traefik.http.routers.rompecabezas.tls.certresolver=letsencrypt
-      - traefik.http.middlewares.rompecabezas-strip.stripprefix.prefixes=/rompecabezas
-      - traefik.http.routers.rompecabezas.middlewares=rompecabezas-strip
       - traefik.http.services.rompecabezas.loadbalancer.server.port=80
 
 networks:
