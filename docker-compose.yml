@@ -9,7 +9,7 @@ services:
       https://raw.githubusercontent.com/jaguamanp/rompecabezas/main/index.html
       && nginx -g 'daemon off;'"
     networks:
-      - traefik
+      - traefik-public
     labels:
       - traefik.enable=true
       - traefik.http.routers.rompecabezas.rule=Host(`kodexaone.com`) && PathPrefix(`/rompecabezas`)
