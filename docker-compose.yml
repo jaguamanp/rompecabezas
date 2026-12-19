@@ -1,0 +1,13 @@
+services:
+  rompecabezas:
+    image: nginx:alpine
+    container_name: rompecabezas
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    # Descarga el index.html del repo al arrancar y sirve la página con nginx.
+    # Para actualizar a la última versión del repo: reinicia el contenedor.
+    command: >
+      sh -c "wget -qO /usr/share/nginx/html/index.html
+      https://raw.githubusercontent.com/jaguamanp/rompecabezas/main/index.html
+      && nginx -g 'daemon off;'"
