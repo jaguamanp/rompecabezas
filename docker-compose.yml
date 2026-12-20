@@ -1,16 +1,17 @@
 services:
   rompecabezas:
     image: nginx:alpine
-    container_name: rompecabezas
-    restart: unless-stopped
-    # Descarga el index.html del repo al arrancar y lo sirve con nginx.
     command: >
       sh -c "wget -qO /usr/share/nginx/html/index.html
       https://raw.githubusercontent.com/jaguamanp/rompecabezas/main/index.html
       && nginx -g 'daemon off;'"
+
     networks:
       - traefik-public
-    labels:
+
+    deploy:
+      replicas: 1
+      labels:
         - "traefik.enable=true"
         - "traefik.docker.network=traefik-public"
 
